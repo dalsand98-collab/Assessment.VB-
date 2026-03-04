@@ -912,3 +912,189 @@ renderDashboard();
 </script>
 </body>
 </html>
+# models.py
+from django.db import models
+from django.contrib.auth.models import User
+from django.utils import timezone
+from datetime import date
+
+class Student(models.Model):
+    DIAGNOSIS_TYPES = [
+        ('SLD', 'Specific Learning Disability'),
+        ('ADHD', 'Attention Deficit Hyperactivity Disorder'),
+        ('ASD', 'Autism Spectrum Disorder'),
+        ('ID', 'Intellectual Disability'),
+        ('ED', 'Emotional Disturbance'),
+        ('OHI', 'Other Health Impairment'),
+        ('SLI', 'Speech or Language Impairment'),
+        ('VI', 'Visual Impairment'),
+        ('HI', 'Hearing Impairment'),
+        ('DB', 'Deaf-Blindness'),
+        ('MD', 'Multiple Disabilities'),
+    ]
+    
+    GRADE_LEVELS = [(i, f'Grade {i}') for i in range(1, 13)] + [('KG', 'Kindergarten'), ('PK', 'Pre-K')]
+    
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    date_of_birth = models.DateField()
+    student_id = models.CharField(max_length=20, unique=True)
+    grade_level = models.CharField(max_length=10, choices=GRADE_LEVELS)
+    primary_diagnosis = models.CharField(max_length=10, choices=DIAGNOSIS_TYPES)
+    secondary_diagnosis = models.CharField(max_length=10, choices=DIAGNOSIS_TYPES, blank=True, null=True)
+    enrollment_date = models.DateField(default=date.today)
+    is_active = models.BooleanField(default=True)
+    parent_name = models.CharField(max_length=100)
+    parent_contact = models.CharField(max_length=20)
+    parent_email = models.EmailField()
+    address = models.TextField()
+    emergency_contact = models.CharField(max_length=20)
+    medical_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} - {self.student_id}"
+    
+    def get_age(self):
+        today = date.today()
+        return today.year - self.date_of_birth.year - ((today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day))
+    
+    class Meta:
+        ordering = ['last_name', 'first_name']
+
+class DiagnosisDetail(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='diagnosis_details')
+    diagnosis_type = models.CharField(max_length=10, choices=Student.DIAGNOSIS_TYPES)
+    diagnosed_date = models.DateField()
+    diagnosed_by = models.CharField(max_length=100)
+    severity = models.CharField(max_length=20, choices=[
+        ('MILD', 'Mild'),
+        ('MODERATE', 'Moderate'),
+        ('SEVERE', 'Severe'),
+        ('PROFOUND', 'Profound')
+    ])
+    notes = models.TextField()
+    supporting_documents = models.FileField(upload_to='diagnosis_docs/', blank=True)
+    
+    def __str__(self):
+        return f"{self.student} - {self.get_diagnosis_type_display()}"
+
+class Assessment(models.Model):
+    ASSESSMENT_TYPES = [
+        ('INITIAL', 'Initial Assessment'),
+        ('QUARTERLY', 'Quarterly Assessment'),
+        ('ANNUAL', 'Annual Review'),
+        ('SPECIFIC', 'Specific Skill Assessment'),
+        ('BEHAVIORAL', 'Behavioral Assessment'),
+        ('ACADEMIC', 'Academic Assessment'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('PENDING', 'Pending'),
+        ('IN_PROGRESS', 'In Progress'),
+        ('COMPLETED', 'Completed'),
+        ('REVIEWED', 'Reviewed'),
+    ]
+    
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='assessments')
+    assessment_type = models.CharField(max_length=20, choices=ASSESSMENT_TYPES)
+    assessment_date = models.DateField()
+    assessor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
+    academic_level = models.JSONField(default=dict, blank=True)  # Store various academic metrics
+    behavioral_notes = models.TextField(blank=True)
+    social_skills = models.TextField(blank=True)
+    communication_skills = models.TextField(blank=True)
+    motor_skills = models.TextField(blank=True)
+    strengths = models.TextField()
+    challenges = models.TextField()
+    recommendations = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"{self.student} - {self.get_assessment_type_display()} - {self.assessment_date}"
+
+class EducationPlan(models.Model):
+    PLAN_TYPES = [
+        ('IEP', 'Individualized Education Program'),
+        ('504', '504 Plan'),
+        ('BIP', 'Behavior Intervention Plan'),
+        ('SIP', 'Skills Improvement Plan'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('DRAFT', 'Draft'),
+        ('ACTIVE', 'Active'),
+        ('REVIEW', 'Under Review'),
+        ('COMPLETED', 'Completed'),
+    ]
+    
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='education_plans')
+    assessment = models.ForeignKey(Assessment, on_delete=models.SET_NULL, null=True, related_name='plans')
+    plan_type = models.CharField(max_length=10, choices=PLAN_TYPES)
+    title = models.CharField(max_length=200)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='DRAFT')
+    goals = models.JSONField(default=list)  # List of goal objects
+    accommodations = models.JSONField(default=list)  # List of accommodations
+    services = models.JSONField(default=list)  # List of services
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='created_plans')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"{self.student} - {self.title}"
+
+class Goal(models.Model):
+    GOAL_TYPES = [
+        ('ACADEMIC', 'Academic'),
+        ('BEHAVIORAL', 'Behavioral'),
+        ('SOCIAL', 'Social'),
+        ('COMMUNICATION', 'Communication'),
+        ('MOTOR', 'Motor Skills'),
+        ('LIFE_SKILLS', 'Life Skills'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('NOT_STARTED', 'Not Started'),
+        ('IN_PROGRESS', 'In Progress'),
+        ('ACHIEVED', 'Achieved'),
+        ('DISCONTINUED', 'Discontinued'),
+    ]
+    
+    plan = models.ForeignKey(EducationPlan, on_delete=models.CASCADE, related_name='goal_objects')
+    goal_type = models.CharField(max_length=20, choices=GOAL_TYPES)
+    description = models.TextField()
+    target_date = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='NOT_STARTED')
+    criteria = models.TextField()  # How to measure success
+    baseline = models.TextField()  # Starting point
+    progress_notes = models.TextField(blank=True)
+    
+    def __str__(self):
+        return f"{self.get_goal_type_display()} - {self.description[:50]}"
+
+class ProgressReport(models.Model):
+    REPORT_TYPES = [
+        ('WEEKLY', 'Weekly Progress'),
+        ('MONTHLY', 'Monthly Progress'),
+        ('QUARTERLY', 'Quarterly Progress'),
+        ('ANNUAL', 'Annual Progress'),
+    ]
+    
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='progress_reports')
+    plan = models.ForeignKey(EducationPlan, on_delete=models.CASCADE, related_name='progress_reports')
+    report_type = models.CharField(max_length=20, choices=REPORT_TYPES)
+    report_date = models.DateField()
+    summary = models.TextField()
+    goals_progress = models.JSONField(default=dict)  # Progress on each goal
+    recommendations = models.TextField()
+    next_steps = models.TextField()
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    pdf_file = models.FileField(upload_to='progress_reports/', blank=True)
+    
+    def __str__(self):
+        return f"{self.student} - {self.get_report_type_display()} - {self.report_date}"
