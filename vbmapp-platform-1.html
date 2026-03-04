@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VB-MAPP Digital — Assessment Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#08080F;color:#E2E2F0;min-height:100vh}
+button,input,textarea,select{font-family:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#0F0F1A}
+::-webkit-scrollbar-thumb{background:#1E1E30;border-radius:99px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:#6366F1!important}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;min-height:100vh}
+#header{background:#0F0F1A;border-bottom:1px solid #1E1E30;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;gap:12px}
+#main{flex:1;padding:24px;max-width:1440px;margin:0 auto;width:100%}
+
+/* ── HEADER LOGO ── */
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#6366F1,#8B5CF6);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.logo-title{font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px}
+.logo-sub{font-size:10px;color:#6B7280;margin-top:1px}
+
+/* ── STUDENT BADGE ── */
+.student-badge{display:flex;align-items:center;gap:8px}
+.student-pill{cursor:pointer;padding:5px 10px;border-radius:7px;border:1px dashed #1E1E30;display:flex;align-items:center;gap:6px;background:transparent}
+.student-pill:hover{border-color:#6366F1}
+.student-pill span{font-size:12px;color:#D1D5DB;font-weight:600}
+.student-pill .lbl{color:#6B7280;font-weight:400}
+.student-input{background:#08080F;border:1px solid #6366F1;border-radius:7px;color:#fff;padding:5px 10px;font-size:13px;width:180px}
+.date-lbl{font-size:11px;color:#3D3D55}
+
+/* ── NAV ── */
+nav{display:flex;gap:2px}
+.nav-btn{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:0.02em;transition:all .15s;background:transparent;color:#6B7280}
+.nav-btn:hover{color:#D1D5DB}
+.nav-btn.active{background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff}
+
+/* ── PAGE TITLES ── */
+.page-title{font-size:21px;font-weight:800;color:#fff;margin-bottom:4px}
+.page-sub{font-size:13px;color:#6B7280}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.stat-card{border-radius:12px;padding:16px 18px;position:relative;overflow:hidden;background:#13131F}
+.stat-val{font-size:26px;font-weight:800;color:#fff;line-height:1}
+.stat-sub{font-size:10px;font-weight:600;margin-top:3px}
+.stat-lbl{font-size:10px;color:#6B7280;margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.stat-glow{position:absolute;top:-30px;right:-30px;width:90px;height:90px;border-radius:50%;opacity:.06;filter:blur(25px);pointer-events:none}
+
+/* ── SECTION TITLE ── */
+.section-title{font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+
+/* ── DOMAIN GRID ── */
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+.domain-card{background:#13131F;border:1px solid #1E1E30;border-radius:12px;padding:15px;cursor:pointer;transition:border .15s,transform .1s;position:relative;overflow:hidden}
+.domain-card:hover{border-color:#2D2D45;transform:translateY(-1px)}
+.domain-card.selected{transform:scale(1.01)}
+.domain-card-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.domain-icon{font-size:20px}
+.domain-name{font-size:13px;font-weight:700;color:#fff}
+.domain-meta{font-size:10px;color:#6B7280}
+.domain-badge{padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.04em;margin-left:auto}
+.domain-score-row{display:flex;justify-content:space-between;font-size:11px;color:#6B7280}
+.prog-bar{height:5px;border-radius:99px;background:#1E1E30;margin-top:8px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width .5s}
+.level-bars{display:flex;gap:3px;margin-top:8px}
+.level-bar-wrap{flex:1}
+.level-bar-lbl{font-size:9px;color:#3D3D55;text-align:center;margin-bottom:2px}
+.level-bar-track{height:3px;border-radius:99px;background:#1E1E30;overflow:hidden}
+.domain-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.05;filter:blur(20px);pointer-events:none}
+
+/* ── SEARCH ── */
+.search-input{background:#0F0F1A;border:1px solid #1E1E30;border-radius:9px;color:#E2E2F0;padding:8px 13px;font-size:12px;width:200px}
+
+/* ── ASSESS VIEW ── */
+.assess-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.back-btn{background:none;border:none;color:#6B7280;cursor:pointer;font-size:20px;padding:0;line-height:1}
+.back-btn:hover{color:#D1D5DB}
+.assess-domain-icon{font-size:22px}
+.assess-title{font-size:17px;font-weight:700;color:#fff}
+.assess-sub{font-size:11px;color:#6B7280}
+.level-pills{display:flex;gap:7px;margin-left:auto}
+.level-pill{padding:5px 12px;border-radius:99px;border:1px solid #1E1E30;background:transparent;color:#6B7280;font-size:12px;font-weight:600;cursor:pointer}
+.level-pill.active{background:transparent}
+
+/* ── ITEM ROWS ── */
+.item-row{border-radius:10px;padding:13px 15px;margin-bottom:8px;transition:border .15s;border:1px solid #1E1E30;background:#13131F;cursor:pointer}
+.item-row.scored{background:#101820;border-color:#1E3040}
+.item-row:hover{border-color:#2D2D45}
+.item-top{display:flex;gap:10px;align-items:flex-start}
+.item-num{min-width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-top:1px;flex-shrink:0}
+.item-label{flex:1;font-size:13px;color:#9CA3AF;line-height:1.5}
+.item-row.scored .item-label{color:#D1D5DB}
+.item-score-display{min-width:28px;text-align:right;font-size:15px;font-weight:800;color:#3D3D55}
+.item-score-display.has-score{/* color set inline */}
+.item-detail{margin-top:10px;padding-left:32px}
+.criteria-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.criteria-chip{font-size:10px;color:#9CA3AF;background:#08080F;border:1px solid #1E1E30;border-radius:5px;padding:2px 7px}
+.score-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.score-lbl{font-size:11px;color:#6B7280}
+.score-btn{width:40px;height:28px;border-radius:7px;border:1px solid #1E1E30;background:transparent;color:#3D3D55;cursor:pointer;font-size:13px;font-weight:700;transition:all .15s}
+.score-btn.active{/* set inline */}
+.note-area{width:100%;background:#08080F;border:1px solid #1E1E30;border-radius:8px;color:#D1D5DB;font-size:12px;padding:8px 10px;resize:vertical;min-height:50px}
+
+/* ── REPORT ── */
+.report-domain-bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin-bottom:0}
+.rdb-row{margin-bottom:4px}
+.rdb-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.rdb-name{color:#D1D5DB}
+.rdb-pts{font-weight:700}
+.emerging-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #1E1E30;align-items:flex-start}
+.mastered-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.mastered-chip{padding:3px 8px;border-radius:99px;font-size:10px;font-weight:700}
+.notes-item{padding:8px 0;border-bottom:1px solid #1E1E30}
+.notes-domain-lbl{font-size:11px;font-weight:700;margin-bottom:3px}
+.notes-text{font-size:12px;color:#9CA3AF}
+
+/* ── AI ── */
+.ai-card{background:#13131F;border:1px solid #1E1E30;border-radius:14px;padding:20px}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.qp-btn{padding:5px 11px;border-radius:99px;border:1px solid #1E1E30;background:#08080F;color:#9CA3AF;font-size:11px;cursor:pointer}
+.qp-btn:hover{border-color:#6366F1;color:#D1D5DB}
+.ai-textarea{width:100%;background:#08080F;border:1px solid #1E1E30;border-radius:9px;color:#E2E2F0;padding:10px 13px;resize:vertical;min-height:80px;font-size:13px}
+.ai-btn{padding:9px 20px;border-radius:9px;background:linear-gradient(135deg,#6366F1,#8B5CF6);border:none;color:#fff;font-weight:700;font-size:13px;cursor:pointer;margin-top:10px}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed}
+.ai-response{background:#08080F;border:1px solid #1E1E30;border-radius:9px;padding:14px;margin-top:14px;font-size:13px;color:#D1D5DB;line-height:1.75;white-space:pre-wrap;display:none}
+.ai-status{font-size:12px;color:#6B7280;margin-top:8px;display:none}
+
+/* ── CARD ── */
+.card{background:#13131F;border:1px solid #1E1E30;border-radius:14px;padding:20px;margin-bottom:18px}
+.card.accent-green{border-color:#10B98130}
+.card.accent-amber{border-color:#F59E0B30}
+
+/* ── BADGE ── */
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.04em}
+
+/* ── ROWS HEADER ── */
+.top-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:12px}
+.top-row-left{flex:1}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .stat-grid{grid-template-columns:repeat(3,1fr)}
+  #header{flex-wrap:wrap;gap:8px}
+  .date-lbl{display:none}
+}
+@media(max-width:600px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+  #main{padding:14px}
+  .report-domain-bars{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HEADER -->
+  <header id="header">
+    <div class="logo-wrap">
+      <div class="logo-icon">📊</div>
+      <div>
+        <div class="logo-title">VB-MAPP Digital</div>
+        <div class="logo-sub">16 Domains · 170 Milestones</div>
+      </div>
+    </div>
+    <div class="student-badge">
+      <div class="student-pill" id="studentPill" onclick="editStudentName()">
+        <span class="lbl">Student:</span>
+        <span id="studentDisplay">Student Name</span>
+        <span style="font-size:10px;color:#3D3D55">✏️</span>
+      </div>
+      <input class="student-input" id="studentInput" style="display:none" value="Student Name" onblur="saveStudentName()" onkeydown="if(event.key==='Enter')saveStudentName()"/>
+      <span class="date-lbl" id="dateDisplay"></span>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="showView('dashboard')" id="nav-dashboard">📋 Dashboard</button>
+      <button class="nav-btn" onclick="showView('assess')" id="nav-assess">📝 Assess</button>
+      <button class="nav-btn" onclick="showView('report')" id="nav-report">📊 Report</button>
+      <button class="nav-btn" onclick="showView('ai')" id="nav-ai">🧠 AI Assist</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div id="view-dashboard"></div>
+    <div id="view-assess" style="display:none"></div>
+    <div id="view-report" style="display:none"></div>
+    <div id="view-ai" style="display:none"></div>
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// DATA — All 16 domains, 170 milestones
+// ═══════════════════════════════════════════════════════════════════
+const DOMAINS = [
+  {id:"mand",label:"Mand",icon:"💬",color:"#6366F1",levels:{
+    1:{items:[
+      {id:"M1",n:1,label:"Emits 2 mands with echoic or imitative prompt (no physical prompts)",half:"1 mand with prompt",full:"2 mands with prompt"},
+      {id:"M2",n:2,label:"Emits 4 mands w/o prompts except item and/or 'What do you want?'",half:"2 mands w/o prompt",full:"4 mands w/o prompt"},
+      {id:"M3",n:3,label:"Generalizes 6 mands across 2 people, settings, and examples",half:"3 generalized mands",full:"6 generalized mands"},
+      {id:"M4",n:4,label:"Emits 5 mands in 1 hour (item can be present)",half:"3 mands in 1 hour",full:"5 mands in 1 hour"},
+      {id:"M5",n:5,label:"Emits 10 mands w/o prompts except item and/or 'What do you want?'",half:"5 mands",full:"10 mands"},
+    ]},
+    2:{items:[
+      {id:"M6",n:6,label:"Mands for 20 different missing items w/o prompts",half:"10 missing items",full:"20 missing items"},
+      {id:"M7",n:7,label:"Mands for 5 actions",half:"3 actions",full:"5 actions"},
+      {id:"M8",n:8,label:"Emits 5 different 2-word mands (not including 'I want')",half:"3 two-word mands",full:"5 two-word mands"},
+      {id:"M9",n:9,label:"Spontaneously emits 15 different mands in 30 minutes (at least 2 MOs involved)",half:"8 spontaneous mands",full:"15 spontaneous mands"},
+      {id:"M10",n:10,label:"Emits 10 new mands without specific training (items trained as tacts or LD but not mands)",half:"5 new mands",full:"10 new mands"},
+    ]},
+    3:{items:[
+      {id:"M11",n:11,label:"Spontaneously mands for different verbal information with 'Wh' question 5 times in 60 minutes",half:"3 Wh mands/hour",full:"5 Wh mands/hour"},
+      {id:"M12",n:12,label:"Politely mands for removal of aversive/stop an activity for 5 different circumstances",half:"2 circumstances",full:"5 circumstances"},
+      {id:"M13",n:13,label:"Mands with 10 different adjectives, prepositions, or adverbs in 60 minutes",half:"5 modifiers",full:"10 modifiers"},
+      {id:"M14",n:14,label:"Gives directions, instructions, or explanations as to how to do something or participate in an activity 5 times",half:"3 times",full:"5 times"},
+      {id:"M15",n:15,label:"Mands for others to attend to his own verbal behavior at least 5 times",half:"3 times",full:"5 times"},
+    ]},
+  }},
+  {id:"tact",label:"Tact",icon:"👁️",color:"#10B981",levels:{
+    1:{items:[
+      {id:"T1",n:1,label:"Tacts any 2 items — people, pet, character, or object (may be part mand, no echoic prompt)",half:"1 item",full:"2 items"},
+      {id:"T2",n:2,label:"Tacts any 4 items (may be part mand, no echoic prompts)",half:"2 items",full:"4 items"},
+      {id:"T3",n:3,label:"Tacts 6 non-reinforcing items (w/o echoic prompts)",half:"3 non-reinforcing items",full:"6 non-reinforcing items"},
+      {id:"T4",n:4,label:"Spontaneously tacts 2 items during an observation (TO: 60 min)",half:"1 item spontaneously",full:"2 items spontaneously"},
+      {id:"T5",n:5,label:"Tacts 10 items — common objects, body parts, pictures, or people",half:"5 items",full:"10 items"},
+    ]},
+    2:{items:[
+      {id:"T6",n:6,label:"Tacts 25 items when asked 'what's that?' (1 exemplar from Language Builder Card Set)",half:"20 items (1 exemplar)",full:"25 items (1 exemplar)"},
+      {id:"T7",n:7,label:"Tacts across 3 exemplars of 50 items",half:"2 exemplars of 50 items",full:"3 exemplars of 50 items"},
+      {id:"T8",n:8,label:"Tacts 10 ongoing actions (clapping, jumping, sneezing, sleeping, crying, blowing, dancing, waving, coughing, knocking)",half:"5 ongoing actions",full:"10 ongoing actions"},
+      {id:"T9",n:9,label:"Tacts 50 two-component verb-noun or noun-verb combinations (e.g., rolling ball, bouncing ball, cutting paper)",half:"25 combinations",full:"50 combinations"},
+      {id:"T10",n:10,label:"Tacts a total of 200 nouns and/or verbs",half:"150 nouns/verbs",full:"200 nouns/verbs"},
+    ]},
+    3:{items:[
+      {id:"T11",n:11,label:"Tact color, shape, and function of 5 items (What color? What shape? What do you do with it?)",half:"2 features/functions of all 5 items",full:"All 3 features/functions of all 5 items"},
+      {id:"T12",n:12,label:"Tact 4 prepositions and 4 pronouns",half:"4 of either prepositions or pronouns",full:"4 prepositions AND 4 pronouns"},
+      {id:"T13",n:13,label:"Tact 4 different adjectives (excluding colors and shapes) and 4 adverbs",half:"4 of either adjectives or adverbs",full:"4 adjectives AND 4 adverbs"},
+      {id:"T14",n:14,label:"Tacts using at least 3 words 20 times",half:"Tacts using 3+ words ×20",full:"Tacts using 4+ words ×20"},
+      {id:"T15",n:15,label:"Tacts at least 750–1000 non-verbal stimuli",half:"750 stimuli",full:"1000 stimuli"},
+    ]},
+  }},
+  {id:"lr",label:"Listener Responding",icon:"👂",color:"#F59E0B",levels:{
+    1:{items:[
+      {id:"LR1",n:1,label:"Attends to a speaker's voice by making eye contact with the speaker 5 times",half:"Orients 3 times",full:"Orients 5 times"},
+      {id:"LR2",n:2,label:"Responds to hearing his own name 5 times",half:"—",full:"5 times"},
+      {id:"LR3",n:3,label:"Looks at, touches, or points to correct family member, pet, or other reinforcer (array of 2) for 5 different reinforcers",half:"2 reinforcers",full:"5 reinforcers"},
+      {id:"LR4",n:4,label:"Performs 4 different motor actions on command without a visual prompt (e.g., Can you jump? Show me clapping)",half:"2 actions ×2 trials",full:"4 different motor actions"},
+      {id:"LR5",n:5,label:"Selects the correct item from an array of 4 for 20 different objects or pictures (e.g., Show me cat, Touch shoe)",half:"10 items",full:"20 items"},
+    ]},
+    2:{items:[
+      {id:"LR6",n:6,label:"Selects correct item from messy array of 6 for 40 different objects or pictures",half:"25 items",full:"40 items"},
+      {id:"LR7",n:7,label:"Generalizes listener discriminations in messy array of 8 for 3 different examples of 50 items",half:"2 exemplars of 25 items",full:"3 exemplars of 50 items"},
+      {id:"LR8",n:8,label:"Performs 10 specific motor actions on command (clapping, jumping, sneezing, sleeping, crying, blowing, dancing, waving, coughing, knocking)",half:"5 motor actions",full:"10 motor actions"},
+      {id:"LR9",n:9,label:"Follows 50 two-component noun-verb and/or verb-noun instructions (e.g., Show me the baby sleeping, Push the swing)",half:"25 two-component instructions",full:"50 two-component instructions"},
+      {id:"LR10",n:10,label:"Selects correct item in a book, picture scene, or natural environment when named, for 250 items",half:"125 items",full:"250 items"},
+    ]},
+    3:{items:[
+      {id:"LR11",n:11,label:"Selects items by color and shape from array of 6 similar stimuli, for 4 colors and 4 shapes",half:"2 colors and 2 shapes",full:"4 colors AND 4 shapes"},
+      {id:"LR12",n:12,label:"Follows 2 instructions involving 6 different prepositions and 4 different pronouns",half:"3 prepositions and 2 pronouns",full:"6 prepositions AND 4 pronouns"},
+      {id:"LR13",n:13,label:"Selects items based on 4 pairs of relative adjectives and demonstrates 4 pairs of relative adverbs",half:"2 adjective pairs and 2 adverb pairs",full:"4 adjective pairs AND 4 adverb pairs"},
+      {id:"LR14",n:14,label:"Follows 3-step directions for 10 different directions (e.g., Get your coat, hang it up, and sit down)",half:"5 three-step directions",full:"10 three-step directions"},
+      {id:"LR15",n:15,label:"Has a total listener repertoire of 1200 words — nouns, verbs, adjectives, etc.",half:"600 words",full:"1200 words"},
+    ]},
+  }},
+  {id:"vp",label:"VP / MTS",icon:"🔍",color:"#8B5CF6",levels:{
+    1:{items:[
+      {id:"VP1",n:1,label:"Visually tracks moving stimuli for 2 seconds, 5 times",half:"3 times",full:"5 times"},
+      {id:"VP2",n:2,label:"Grasps small objects with thumb, index finger, and middle finger (pincer grasp) 5 times",half:"3 grasps",full:"5 grasps"},
+      {id:"VP3",n:3,label:"Visually attends to a toy or book for 30 seconds (not a self-stim item)",half:"15 seconds",full:"30 seconds"},
+      {id:"VP4",n:4,label:"Places 3 items in container, stacks 3 blocks, or places 3 rings on a peg for 2 of these or similar activities",half:"1 activity (2 items)",full:"2 activities (3 items each)"},
+      {id:"VP5",n:5,label:"Matches any 10 identical items (e.g., inset puzzles, toys, objects, or pictures)",half:"5 identical items",full:"10 identical items"},
+    ]},
+    2:{items:[
+      {id:"VP6",n:6,label:"Matches identical objects or pictures in messy array of 6 for 25 items",half:"15 items",full:"25 items"},
+      {id:"VP7",n:7,label:"Sorts similar colors and shapes for 10 different colors or shapes given models",half:"5 colors/shapes",full:"10 colors/shapes"},
+      {id:"VP8",n:8,label:"Matches identical objects or pictures in messy array of 8 containing 3 similar stimuli, for 25 items",half:"15 items",full:"25 items"},
+      {id:"VP9",n:9,label:"Matches non-identical objects or pictures in messy array of 10, for 25 items",half:"15 items",full:"25 items"},
+      {id:"VP10",n:10,label:"Matches non-identical objects (3D) to pictures (2D) and/or vice versa in messy array of 10 with 3 similar stimuli, for 25 items",half:"15 items",full:"25 items"},
+    ]},
+    3:{items:[
+      {id:"VP11",n:11,label:"Spontaneously matches part of arts and crafts activity to another person's sample 2 times",half:"1 activity",full:"2 activities"},
+      {id:"VP12",n:12,label:"Demonstrates generalized non-identical matching in messy array of 10 with 3 similar stimuli, for 25 items (matches new items on first trial)",half:"15 new items",full:"25 new items"},
+      {id:"VP13",n:13,label:"Completes 20 different block designs, parquetry shape puzzles, or similar tasks with at least 8 different pieces",half:"4-piece puzzles ×20",full:"8-piece puzzles ×20"},
+      {id:"VP14",n:14,label:"Sorts 5 items from 5 different categories without a model",half:"3 items from 3 categories",full:"5 items from 5 categories"},
+      {id:"VP15",n:15,label:"Continues 20 three-step patterns, sequences, or seriation tasks (e.g., star, triangle, heart, star, triangle…)",half:"20 two-step patterns",full:"20 three-step patterns"},
+    ]},
+  }},
+  {id:"ip",label:"Independent Play",icon:"🎮",color:"#EF4444",levels:{
+    1:{items:[
+      {id:"IP1",n:1,label:"Manipulates and explores objects for 1 minute (looks at toy, turns it over, presses buttons) — 30 min observation",half:"30 seconds in 30 min",full:"1 minute in 30 min"},
+      {id:"IP2",n:2,label:"Shows variation in play by independently interacting with 5 different items — 30 min observation",half:"3 different items in 30 min",full:"5 different items in 30 min"},
+      {id:"IP3",n:3,label:"Demonstrates generalization by engaging in exploratory movement and playing with toys in novel environment for 2 minutes — 30 min observation",half:"1 minute in novel environment",full:"2 minutes in novel environment"},
+      {id:"IP4",n:4,label:"Independently engages in movement play for 2 minutes (swinging, dancing, rocking, jumping, climbing) — 30 min observation",half:"1 minute of movement play",full:"2 minutes of movement play"},
+      {id:"IP5",n:5,label:"Independently engages in cause-and-effect play for 2 minutes (dumping containers, pop-up toys, pulling toys) — 30 min observation",half:"1 minute",full:"2 minutes"},
+    ]},
+    2:{items:[
+      {id:"IP6",n:6,label:"Searches for a missing or corresponding toy or part of a set for 5 items or sets (puzzle piece, ball for drop-in toy, bottle for baby doll)",half:"2 items/sets",full:"5 items/sets"},
+      {id:"IP7",n:7,label:"Independently demonstrates use of toys or objects according to function for 5 items (placing train on track, pulling wagon, holding telephone to ear)",half:"2 items",full:"5 items"},
+      {id:"IP8",n:8,label:"Plays with everyday items in creative ways 2 times (uses bowl as a drum or box as an imaginary car)",half:"1 creative use",full:"2 creative uses"},
+      {id:"IP9",n:9,label:"Independently engages in play on structures and playground equipment for total of 5 minutes — timed observation",half:"2 minutes in 30 min",full:"5 minutes in 30 min"},
+      {id:"IP10",n:10,label:"Assembles toys that have multiple parts for 5 different sets of materials (Mr. Potato Head, Little People, Cootie Bugs, K'Nex)",half:"2 sets",full:"5 sets"},
+    ]},
+    3:{items:[
+      {id:"IP11",n:11,label:"Spontaneously engages in pretend or imaginary play on 5 occasions (dressing up, pretend party with stuffed animals, pretends to cook)",half:"2 occasions",full:"5 occasions"},
+      {id:"IP12",n:12,label:"Repeats a gross motor behavior to obtain a better effect for 2 activities (throwing ball in basket, swinging bat at T-ball, pumping a swing)",half:"1 activity",full:"2 activities"},
+      {id:"IP13",n:13,label:"Independently engages in arts and crafts type activities for 5 minutes (drawing, coloring, painting, cutting, pasting)",half:"2 minutes",full:"5 minutes"},
+      {id:"IP14",n:14,label:"Independently engages in sustained play activities for 10 minutes without adult prompts or reinforcement",half:"5 minutes w/o prompts",full:"10 minutes w/o prompts"},
+      {id:"IP15",n:15,label:"Independently draws or writes in pre-academic activity books for 5 minutes (dot-to-dot, matching games, mazes, tracing letters and numbers)",half:"2 minutes",full:"5 minutes"},
+    ]},
+  }},
+  {id:"sb",label:"Social Behavior & Social Play",icon:"🤝",color:"#F97316",levels:{
+    1:{items:[
+      {id:"SB1",n:1,label:"Makes eye contact as a type of mand 5 times (TO: 30 min)",half:"3 times",full:"5 times"},
+      {id:"SB2",n:2,label:"Indicates that he wants to be held or physically played with 2 times (e.g., climbs up on mom's lap) — 60 min observation",half:"1 time",full:"2 times"},
+      {id:"SB3",n:3,label:"Spontaneously makes eye contact with other children 5 times (TO: 60 min)",half:"3 times",full:"5 times"},
+      {id:"SB4",n:4,label:"Spontaneously engages in parallel play near other children for total of 2 minutes — 30 min observation",half:"1 minute",full:"2 minutes"},
+      {id:"SB5",n:5,label:"Spontaneously follows peers or imitates their motor behavior 2 times (e.g., follows a peer into a playhouse) — 30 min observation",half:"1 time in 30 min",full:"2 times in 30 min"},
+    ]},
+    2:{items:[
+      {id:"SB6",n:6,label:"Initiates a physical interaction with a peer 2 times (push in wagon, hand holding, Ring Around the Rosy) — 30 min observation",half:"1 initiation",full:"2 initiations"},
+      {id:"SB7",n:7,label:"Spontaneously mands to peers 5 times (My turn, Push me, Look! Come On) — 60 min observation",half:"3 peer mands",full:"5 peer mands"},
+      {id:"SB8",n:8,label:"Engages in sustained social play with peers for 3 minutes without adult prompts or reinforcement (cooperatively setting up play set, water play) — 30 min observation",half:"2 minutes",full:"5 minutes"},
+      {id:"SB9",n:9,label:"Spontaneously responds to the mands from peers 5 times (Pull me in the wagon, I want the train)",half:"3 peer responses",full:"5 peer responses"},
+      {id:"SB10",n:10,label:"Spontaneously mands to peers to participate in games, social play, etc., 2 times (Come on you guys, Let's dig a hole) — 60 min observation",half:"1 time in 1 hour",full:"2 times in 1 hour"},
+    ]},
+    3:{items:[
+      {id:"SB11",n:11,label:"Spontaneously cooperates with a peer to accomplish a specific outcome 5 times (one child holds bucket while other pours the water)",half:"3 cooperative acts",full:"5 cooperative acts"},
+      {id:"SB12",n:12,label:"Spontaneously mands to peers with WH question 5 times (Where are you going? What's that? Who are you being?) — 60 min observation",half:"3 WH peer mands",full:"5 WH peer mands"},
+      {id:"SB13",n:13,label:"Intraverbally responds to 5 different questions or statements from peers (verbally responds to 'What do you want to play?')",half:"3 IV peer responses",full:"5 IV peer responses"},
+      {id:"SB14",n:14,label:"Engages in pretend social play activities with peers for 5 minutes without adult prompts (dress up play, acting out videos, playing house)",half:"2 minutes",full:"5 minutes"},
+      {id:"SB15",n:15,label:"Engages in 4 verbal exchanges on 1 topic with peers for 5 topics",half:"2 exchanges per topic",full:"4 exchanges for 5 topics"},
+    ]},
+  }},
+  {id:"mi",label:"Motor Imitation",icon:"🏃",color:"#06B6D4",levels:{
+    1:{items:[
+      {id:"MI1",n:1,label:"Imitates 2 gross motor movements when prompted with 'Do this' (e.g., clapping, raising arms)",half:"1 gross motor movement",full:"2 gross motor movements"},
+      {id:"MI2",n:2,label:"Imitates 4 gross motor movements when prompted with 'Do this'",half:"2 gross motor movements",full:"4 gross motor movements"},
+      {id:"MI3",n:3,label:"Imitates 8 motor movements, 2 of which involve objects (e.g., shaking a maraca, tapping sticks together)",half:"6 motor movements",full:"8 motor movements (incl. 2 with objects)"},
+      {id:"MI4",n:4,label:"Spontaneously imitates the motor behaviors of others on 5 occasions",half:"3 spontaneous imitations",full:"5 spontaneous imitations"},
+      {id:"MI5",n:5,label:"Imitates 20 motor movements of any type (fine motor, gross motor, imitation with objects)",half:"15 motor movements",full:"20 motor movements"},
+    ]},
+    2:{items:[
+      {id:"MI6",n:6,label:"Imitates 10 actions that require selecting a specific object from an array (e.g., selects drumstick from array containing horn and bell, and imitates drumming)",half:"5 object-selection imitations",full:"10 object-selection imitations"},
+      {id:"MI7",n:7,label:"Imitates 20 different fine motor actions when prompted 'Do this' (wiggling fingers, pinching, making a fist, making a butterfly)",half:"10 fine motor actions",full:"20 fine motor actions"},
+      {id:"MI8",n:8,label:"Imitates 10 different three-component sequences of actions when prompted 'Do this' (clapping, jumping, touching toes)",half:"5 two-component sequences",full:"10 three-component sequences"},
+      {id:"MI9",n:9,label:"Spontaneously imitates 5 functional skills in the natural environment (eating with spoon, putting on coat, removing shoes)",half:"2 functional skills",full:"5 functional skills"},
+      {id:"MI10",n:10,label:"Imitates or attempts (with approximations) any novel motor action modeled by an adult with and without objects — generalized imitative repertoire",half:"—",full:"Novel actions with generalized repertoire"},
+    ]},
+  }},
+  {id:"ec",label:"Echoic",icon:"🔊",color:"#84CC16",levels:{
+    1:{items:[
+      {id:"EC1",n:1,label:"Scores at least 2 on the EESA subtest",half:"Score 1 on EESA",full:"Score 2 on EESA"},
+      {id:"EC2",n:2,label:"Scores at least 5 on the EESA subtest",half:"Score 3 on EESA",full:"Score 5 on EESA"},
+      {id:"EC3",n:3,label:"Scores at least 10 on the EESA subtest",half:"Score 7 on EESA",full:"Score 10 on EESA"},
+      {id:"EC4",n:4,label:"Scores at least 15 on the EESA subtest",half:"Score 12 on EESA",full:"Score 15 on EESA"},
+      {id:"EC5",n:5,label:"Scores at least 25 on the EESA subtest (at least 20 from Group 1)",half:"Score 20 (15 from Group 1)",full:"Score 25+ (15+ from Group 1)"},
+    ]},
+    2:{items:[
+      {id:"EC6",n:6,label:"Scores at least 50 on the EESA subtest (at least 20 from Group 2)",half:"Score 40 (15 from Group 2)",full:"Score 50 (20 from Group 2)"},
+      {id:"EC7",n:7,label:"Scores at least 60 on the EESA subtest",half:"Score 55 on EESA",full:"Score 60 on EESA"},
+      {id:"EC8",n:8,label:"Scores at least 70 on the EESA subtest",half:"Score 65 on EESA",full:"Score 70 on EESA"},
+      {id:"EC9",n:9,label:"Scores at least 80 on the EESA subtest",half:"Score 75 on EESA",full:"Score 80 on EESA"},
+      {id:"EC10",n:10,label:"Scores at least 90 on the EESA subtest (at least 10 from Groups 4 and 5)",half:"Score 85 (10 from Groups 4 & 5)",full:"Score 90 (10 from Groups 4 & 5)"},
+    ]},
+  }},
+  {id:"sv",label:"Spontaneous Vocal",icon:"🗣️",color:"#F472B6",levels:{
+    1:{items:[
+      {id:"SV1",n:1,label:"Spontaneously emits an average of 5 sounds each hour — 60 min observation",half:"Average 2 speech sounds/hour",full:"Average 5 speech sounds/hour"},
+      {id:"SV2",n:2,label:"Spontaneously emits 5 different sounds, averaging 10 total sounds each hour — 60 min observation",half:"3 different sounds, avg 10 total/hour",full:"5 different sounds, avg 10 total/hour"},
+      {id:"SV3",n:3,label:"Spontaneously emits 10 different sounds with varying intonations, averaging 25 total sounds each hour — 60 min observation",half:"5 different sounds with varying intonations, avg 25/hour",full:"10 different sounds with varying intonations, avg 25/hour"},
+      {id:"SV4",n:4,label:"Spontaneously emits 5 different whole word approximations (TO: 60 min)",half:"2 word approximations",full:"5 word approximations"},
+      {id:"SV5",n:5,label:"Spontaneously vocalizes 15 whole words or phrases with appropriate intonation and rhythm — 60 min observation",half:"8 identifiable word approximations in 1 hour",full:"15 identifiable word approximations in 1 hour"},
+    ]},
+  }},
+  {id:"lrffc",label:"LRFFC",icon:"🧠",color:"#EC4899",levels:{
+    2:{items:[
+      {id:"LRFFC6",n:6,label:"Selects 5 different foods or drinks (array of 5 with 4 non-food/drink items) given verbal fill-ins 'You eat…' and 'You drink…'",half:"3 food/drink items",full:"5 food/drink items"},
+      {id:"LRFFC7",n:7,label:"Selects correct item from array of 8 for 25 different LRFFC fill-in statements of any type (e.g., You sit on a…)",half:"13 items",full:"25 items"},
+      {id:"LRFFC8",n:8,label:"Selects correct item from array of 10 for 25 different verb-noun LRFFC what, which, or who questions (What do you ride? Which one barks? Who can help?)",half:"13 items",full:"25 items"},
+      {id:"LRFFC9",n:9,label:"Selects an item given 3 different verbal statements about each item independently presented (Find an animal. What barks? What has paws?) for 25 items",half:"13 items",full:"25 items"},
+      {id:"LRFFC10",n:10,label:"Spontaneously tacts the item on 50% of the LRFFC trials (e.g., says 'dog' given 'find an animal' and visual array containing a dog)",half:"25% of LRFFC trials",full:"50% of LRFFC trials"},
+    ]},
+    3:{items:[
+      {id:"LRFFC11",n:11,label:"Selects correct item from array of 10 with 3 similar stimuli for 25 different WH question LRFFC tasks",half:"13 items",full:"25 items"},
+      {id:"LRFFC12",n:12,label:"Selects items from book based on 2 verbal components — feature, function, or class — for 25 LRFFC tasks (Do you see a brown animal? Can you find clothing with buttons?)",half:"15 items",full:"25 items"},
+      {id:"LRFFC13",n:13,label:"Selects items from page in book or natural environment based on 3 verbal components (verb, adjective, preposition, pronoun) for 25 WH question LRFFC tasks",half:"15 items",full:"25 items"},
+      {id:"LRFFC14",n:14,label:"Selects correct items from book or natural environment given 4 different rotating LRFFC questions about single topic for 25 topics (Where does the cow live? What does the cow eat? Who milks the cow?)",half:"15 topics",full:"25 topics"},
+      {id:"LRFFC15",n:15,label:"Demonstrates 1000 different LRFFC responses tested or obtained from accumulated list of known responses",half:"750 LRFFC responses",full:"1000 LRFFC responses"},
+    ]},
+  }},
+  {id:"iv",label:"Intraverbal",icon:"💭",color:"#A78BFA",levels:{
+    2:{items:[
+      {id:"IV6",n:6,label:"Completes 10 different fill-in-blank phrases of any type (song fill-ins, social games, animal or object sounds)",half:"5 fill-in phrases",full:"10 fill-in phrases"},
+      {id:"IV7",n:7,label:"Provides first name when asked 'What is your name?'",half:"—",full:"States first name correctly"},
+      {id:"IV8",n:8,label:"Completes 25 different fill-in-blank phrases not including songs (e.g., You eat… You sleep in a… Shoes and…)",half:"13 fill-in phrases",full:"25 fill-in phrases"},
+      {id:"IV9",n:9,label:"Answers 25 different 'what' questions (e.g., What do you like to eat?)",half:"13 what questions",full:"25 what questions"},
+      {id:"IV10",n:10,label:"Answers 25 different 'who' or 'where' questions (e.g., Who's your friend? Where is your pillow?)",half:"13 who/where questions",full:"25 who/where questions"},
+    ]},
+    3:{items:[
+      {id:"IV11",n:11,label:"Spontaneously emits 20 intraverbal comments — can be part mand (Dad says 'I'm going to the car' and child says 'I want to go for a ride!')",half:"10 IV comments",full:"20 IV comments"},
+      {id:"IV12",n:12,label:"Demonstrates 300 different intraverbal responses tested or obtained from accumulated list of known intraverbals",half:"200 intraverbal responses",full:"300 intraverbal responses"},
+      {id:"IV13",n:13,label:"Answers 2 questions after being read short passages (15+ words) from books, for 25 passages (e.g., Who blew the house down?)",half:"13 passages answered",full:"25 passages answered"},
+      {id:"IV14",n:14,label:"Describes 25 different events, videos, stories, etc. with 8+ words (Tell me what happened… The big monster scared everybody…)",half:"12 events with 5-word responses",full:"25 events with 8-word responses"},
+      {id:"IV15",n:15,label:"Answers 4 different rotating WH questions about a single topic for 10 topics (Who takes you to school? Where do you go? What do you take?)",half:"3 WH questions for 5 topics",full:"4 WH questions for 10 topics"},
+    ]},
+  }},
+  {id:"gc",label:"Group / Classroom Skills",icon:"🏫",color:"#14B8A6",levels:{
+    2:{items:[
+      {id:"GC6",n:6,label:"Sits at group snack or lunch table without negative behaviors for 3 minutes",half:"Sits without negative behaviors for 1 minute",full:"Sits without negative behaviors for 3 minutes"},
+      {id:"GC7",n:7,label:"Puts away personal items, lines up, or comes to a table with only 1 verbal prompt",half:"Requires only one prompt",full:"Puts away items/lines up with 1 prompt"},
+      {id:"GC8",n:8,label:"Transitions between classroom activities with no more than 1 gestural or verbal prompt",half:"Requires only one prompt",full:"Transitions with 1 or fewer prompts"},
+      {id:"GC9",n:9,label:"Sits in a small group of 3 or more children for 5 minutes without disruptive behavior or attempting to leave the group",half:"Sits for 5 minutes",full:"Sits 5 min without disruption"},
+      {id:"GC10",n:10,label:"Sits in small group of 3+ children for 10 minutes, attends to teacher or materials for 50% of period, and responds to 5 of teacher's SDs",half:"Attends 33% and responds to 2 SDs",full:"Attends 50% and responds to 5 SDs"},
+    ]},
+    3:{items:[
+      {id:"GC11",n:11,label:"Uses the toilet and washes hands with only verbal prompts",half:"Toilets and washes but requires physical assistance",full:"Toilets and washes with verbal prompts only"},
+      {id:"GC12",n:12,label:"Responds to 5 different group instructions or questions without direct prompts in group of 3+ children (Everybody stand up, Does anyone have a red shirt?)",half:"2 group instructions w/o prompts",full:"5 group instructions w/o prompts"},
+      {id:"GC13",n:13,label:"Works independently for 5 minutes in a group and stays on task for 50% of the period",half:"2 minutes on task (3+ children)",full:"5 minutes on task (3+ children)"},
+      {id:"GC14",n:14,label:"Acquires 2 new behaviors during a 15-minute group-teaching format involving 5 or more children",half:"1 new behavior measured post-test",full:"2 new behaviors measured post-test"},
+      {id:"GC15",n:15,label:"Sits in a 20-minute group session involving 5 children without disruptive behaviors and answers 5 intraverbal questions",half:"Sits 20 min and answers 2 IV questions",full:"Sits 20 min and answers 5 IV questions"},
+    ]},
+  }},
+  {id:"ls",label:"Linguistic Structure",icon:"🔤",color:"#FB923C",levels:{
+    2:{items:[
+      {id:"LS6",n:6,label:"Child's articulation of 10 tacts can be understood by familiar adults who cannot see the item tacted",half:"5 tacts understood by familiar adults",full:"10 tacts understood by familiar adults"},
+      {id:"LS7",n:7,label:"Has a total listener vocabulary of 100 words (Touch nose, Jump, Find keys, etc.)",half:"50 words",full:"100 words"},
+      {id:"LS8",n:8,label:"Emits 10 different 2-word utterances per day of any type except echoic (mand, tact)",half:"5 different 2-word utterances",full:"10 different 2-word utterances"},
+      {id:"LS9",n:9,label:"Emits functional prosody (rhythm, stress, intonation) on 5 occasions in one day (puts emphasis on certain words such as 'It's MINE!')",half:"2 occasions in one day",full:"5 occasions in one day"},
+      {id:"LS10",n:10,label:"Has a total speaker vocabulary size of 300 words (all verbal operants, except echoic)",half:"200 words",full:"300 words"},
+    ]},
+    3:{items:[
+      {id:"LS11",n:11,label:"Emits noun inflections combining 10 root nouns with suffixes for plurals (dogs) and 10 root nouns with suffixes for possessions (dog's collar)",half:"10 noun plurals OR 10 possessions but not both",full:"10 noun plurals AND 10 noun possessions"},
+      {id:"LS12",n:12,label:"Emits verb inflections combining 10 root verbs with affixes for regular past tense (played) and 10 root verbs with affixes for future tense (will play)",half:"10 past tense OR 10 future tense but not both",full:"10 past tense AND 10 future tense verbs"},
+      {id:"LS13",n:13,label:"Emits 10 different noun phrases containing at least 3 words with 2 modifiers — adjectives, prepositions, pronouns (He's my puppet, I want chocolate ice cream)",half:"10 different 3-word noun phrases",full:"10 noun phrases with 3+ words and 2 modifiers"},
+      {id:"LS14",n:14,label:"Emits 10 different verb phrases containing at least 3 words with 2 modifiers — adverbs, prepositions, pronouns (Push me hard, Go up the steps)",half:"5 different 3-word phrases",full:"10 verb phrases with 3+ words and 2 modifiers"},
+      {id:"LS15",n:15,label:"Combines noun and verb phrases to produce 10 different syntactically correct clauses or sentences containing at least 5 words (The dog licked my face)",half:"5 different syntactically correct clauses/sentences",full:"10 different syntactically correct clauses/sentences (5+ words)"},
+    ]},
+  }},
+  {id:"rd",label:"Reading",icon:"📖",color:"#60A5FA",levels:{
+    3:{items:[
+      {id:"RD11",n:11,label:"Attends to a book when a story is being read to him for 75% of the time — 3 min timed observation",half:"50% of time without prompts",full:"75% of time without prompts"},
+      {id:"RD12",n:12,label:"Selects (LD) the correct uppercase letter from an array of 5 letters, for 10 different letters",half:"5 letters from array of 3",full:"10 letters from array of 5"},
+      {id:"RD13",n:13,label:"Tacts 10 uppercase letters on command",half:"5 uppercase letters",full:"10 uppercase letters"},
+      {id:"RD14",n:14,label:"Reads his own name",half:"—",full:"Reads own name correctly"},
+      {id:"RD15",n:15,label:"Matches 5 words to the corresponding pictures or items in array of 5, and vice versa (matches written word 'bird' to picture of a bird)",half:"3 word-picture matches",full:"5 word-picture matches"},
+    ]},
+  }},
+  {id:"wr",label:"Writing",icon:"✏️",color:"#34D399",levels:{
+    3:{items:[
+      {id:"WR11",n:11,label:"Imitates 5 different writing actions modeled by an adult using a writing instrument and a writing surface",half:"3 different writing actions",full:"5 different writing actions"},
+      {id:"WR12",n:12,label:"Independently traces within ¼ of the lines of 5 different geometrical shapes (circle, square, triangle, rectangle, star)",half:"3 different geometrical shapes",full:"5 different geometrical shapes"},
+      {id:"WR13",n:13,label:"Copies 10 letters or numbers legibly",half:"5 letters or numbers",full:"10 letters or numbers"},
+      {id:"WR14",n:14,label:"Legibly spells and writes his own name without copying",half:"Approximates letters in name but not clear or misspelled",full:"Legibly writes own name (does not need to be neat)"},
+      {id:"WR15",n:15,label:"Independently copies all 26 uppercase and lowercase letters legibly",half:"Approximates letters but not clear enough to read",full:"All 26 uppercase and lowercase letters legibly"},
+    ]},
+  }},
+  {id:"ma",label:"Math",icon:"🔢",color:"#FCD34D",levels:{
+    3:{items:[
+      {id:"MA11",n:11,label:"Identifies as a listener the numbers 1–5 in an array of 5 different numbers",half:"Numbers 1–3 in array of 3",full:"Numbers 1–5 in array of 5"},
+      {id:"MA12",n:12,label:"Tacts numbers 1–5",half:"Tacts any 3 numbers 1–5",full:"Tacts 1–5 in mixed up order"},
+      {id:"MA13",n:13,label:"Counts out 1–5 from a larger set of items with 1-to-1 correspondence (Give me 4 cars, Now give me 2 cars)",half:"Counts out 1–3 correctly",full:"Counts out 1–5 correctly"},
+      {id:"MA14",n:14,label:"Identifies as a listener 8 different comparisons involving measurement (more or less, big or little, long or short, full or empty, loud or quiet)",half:"6 different measurement comparisons",full:"8 different measurement comparisons"},
+      {id:"MA15",n:15,label:"Correctly matches a written number to a quantity and a quantity to a written number for numbers 1–5",half:"1–3 in random order (both directions)",full:"1–5 in random order (both directions)"},
+    ]},
+  }},
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+const state = {
+  view: 'dashboard',
+  selDomain: null,
+  selLevel: null,
+  scores: {},
+  notes: {},
+  expandedItem: null,
+  studentName: 'Student Name',
+  aiQ: '',
+  aiR: '',
+  aiLoading: false,
+  domainSearch: '',
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════
+function getAllItems() {
+  const out = [];
+  for (const d of DOMAINS) {
+    for (const [lvl, ld] of Object.entries(d.levels)) {
+      for (const item of ld.items) {
+        out.push({...item, domainId:d.id, domainLabel:d.label, domainColor:d.color, level:Number(lvl)});
+      }
+    }
+  }
+  return out;
+}
+const ALL_ITEMS = getAllItems();
+const TOTAL_MAX = ALL_ITEMS.length;
+
+function dScore(dId) {
+  const d = DOMAINS.find(x => x.id === dId); if (!d) return 0;
+  let s = 0;
+  for (const ld of Object.values(d.levels)) for (const item of ld.items) s += state.scores[item.id] || 0;
+  return s;
+}
+function dMax(dId) {
+  const d = DOMAINS.find(x => x.id === dId); if (!d) return 0;
+  return Object.values(d.levels).reduce((s, ld) => s + ld.items.length, 0);
+}
+function totalScore() { return Object.values(state.scores).reduce((s,v) => s+v, 0); }
+function masteredCount() { return Object.values(state.scores).filter(v => v===1).length; }
+function emergingCount() { return Object.values(state.scores).filter(v => v===0.5).length; }
+function assessedCount() { return Object.values(state.scores).filter(v => v>0).length; }
+function pct(s,m) { return m ? Math.round(s/m*100) : 0; }
+function hex2(c) { return c+'20'; }
+
+function saveToStorage() {
+  try { localStorage.setItem('vbmapp', JSON.stringify({scores:state.scores,notes:state.notes,studentName:state.studentName})); } catch(e){}
+}
+function loadFromStorage() {
+  try {
+    const d = JSON.parse(localStorage.getItem('vbmapp')||'{}');
+    if (d.scores) state.scores = d.scores;
+    if (d.notes) state.notes = d.notes;
+    if (d.studentName) state.studentName = d.studentName;
+  } catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// VIEWS
+// ═══════════════════════════════════════════════════════════════════
+function showView(v) {
+  state.view = v;
+  ['dashboard','assess','report','ai'].forEach(id => {
+    document.getElementById('view-'+id).style.display = id===v ? '' : 'none';
+    document.getElementById('nav-'+id).classList.toggle('active', id===v);
+  });
+  if (v==='dashboard') renderDashboard();
+  if (v==='assess') renderAssess();
+  if (v==='report') renderReport();
+  if (v==='ai') renderAI();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────
+function renderDashboard() {
+  const ts = totalScore(), mc = masteredCount(), ec = emergingCount(), ac = assessedCount();
+  const activeDomains = DOMAINS.filter(d => dScore(d.id) > 0).length;
+  const filtered = state.domainSearch.trim()
+    ? DOMAINS.filter(d => d.label.toLowerCase().includes(state.domainSearch.toLowerCase()))
+    : DOMAINS;
+
+  document.getElementById('view-dashboard').innerHTML = `
+  <div class="top-row">
+    <div class="top-row-left">
+      <div class="page-title">VB-MAPP Assessment Dashboard</div>
+      <div class="page-sub">${ac>0 ? `${ac} of ${TOTAL_MAX} milestones assessed · ${ts.toFixed(1)} pts total` : '16 domains · 170 milestones · Select a domain to begin'}</div>
+    </div>
+    <input class="search-input" placeholder="Search domains…" value="${escH(state.domainSearch)}" oninput="state.domainSearch=this.value;renderDashboard()" />
+  </div>
+
+  <div class="stat-grid">
+    ${[
+      {lbl:'Total Score',val:ts.toFixed(1),sub:`/ ${TOTAL_MAX} max`,color:'#6366F1'},
+      {lbl:'Mastered (1pt)',val:mc,sub:'milestones',color:'#10B981'},
+      {lbl:'Emerging (½pt)',val:ec,sub:'milestones',color:'#F59E0B'},
+      {lbl:'Domains Active',val:activeDomains,sub:'of 16',color:'#8B5CF6'},
+      {lbl:'Progress',val:pct(ac,TOTAL_MAX)+'%',sub:'assessed',color:'#06B6D4'},
+    ].map(s => `
+    <div class="stat-card" style="border:1px solid ${s.color}30">
+      <div class="stat-glow" style="background:${s.color}"></div>
+      <div class="stat-val">${s.val}</div>
+      <div class="stat-sub" style="color:${s.color}">${s.sub}</div>
+      <div class="stat-lbl">${s.lbl}</div>
+    </div>`).join('')}
+  </div>
+
+  <div class="section-title">All 16 Assessment Domains</div>
+  <div class="domain-grid">
+    ${filtered.map(d => renderDomainCard(d)).join('')}
+  </div>`;
+}
+
+function renderDomainCard(d) {
+  const sc = dScore(d.id), mx = dMax(d.id), p = pct(sc,mx);
+  const lvls = Object.keys(d.levels);
+  return `
+  <div class="domain-card${state.selDomain===d.id?' selected':''}" style="border-color:${state.selDomain===d.id?d.color:'#1E1E30'}" onclick="openDomain('${d.id}')">
+    <div class="domain-glow" style="background:${d.color}"></div>
+    <div class="domain-card-top">
+      <span class="domain-icon">${d.icon}</span>
+      <div>
+        <div class="domain-name">${d.label}</div>
+        <div class="domain-meta">${mx} milestones · Levels ${lvls.join(', ')}</div>
+      </div>
+      <span class="domain-badge" style="background:${hex2(d.color)};color:${d.color}">${p}%</span>
+    </div>
+    <div class="domain-score-row"><span>${sc.toFixed(1)} pts scored</span><span>max ${mx}</span></div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:linear-gradient(90deg,${d.color},${d.color}99)"></div></div>
+    <div class="level-bars">
+      ${lvls.map(lvl => {
+        const items = d.levels[lvl].items;
+        const ls = items.reduce((s,i) => s+(state.scores[i.id]||0),0);
+        const lp = pct(ls,items.length);
+        return `<div class="level-bar-wrap"><div class="level-bar-lbl">L${lvl}</div><div class="level-bar-track"><div class="prog-fill" style="width:${lp}%;background:${d.color}"></div></div></div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function openDomain(dId) {
+  state.selDomain = dId;
+  state.selLevel = Object.keys(DOMAINS.find(d=>d.id===dId).levels)[0];
+  state.expandedItem = null;
+  showView('assess');
+}
+
+// ── ASSESS ─────────────────────────────────────────────────────────
+function renderAssess() {
+  const d = DOMAINS.find(x => x.id === state.selDomain);
+  const el = document.getElementById('view-assess');
+  if (!d) {
+    el.innerHTML = `<div style="text-align:center;padding:60px;color:#6B7280">
+      <div style="font-size:40px;margin-bottom:16px">📋</div>
+      <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:8px">Select a Domain</div>
+      <div>Go to the Dashboard and click any domain card to begin assessing.</div>
+      <button class="nav-btn active" style="margin-top:16px" onclick="showView('dashboard')">← Back to Dashboard</button>
+    </div>`;
+    return;
+  }
+  const lvls = Object.keys(d.levels);
+  const curItems = d.levels[state.selLevel]?.items || [];
+
+  el.innerHTML = `
+  <div class="assess-header">
+    <button class="back-btn" onclick="showView('dashboard')">←</button>
+    <span class="assess-domain-icon">${d.icon}</span>
+    <div>
+      <div class="assess-title">${d.label}</div>
+      <div class="assess-sub">Level ${state.selLevel} Assessment · ${escH(state.studentName)}</div>
+    </div>
+    <div class="level-pills">
+      ${lvls.map(lvl => `<button class="level-pill${state.selLevel===lvl?' active':''}" style="${state.selLevel===lvl?`border-color:${d.color};color:${d.color};background:${hex2(d.color)}`:''}" onclick="switchLevel('${lvl}')">Level ${lvl}</button>`).join('')}
+    </div>
+  </div>
+  <div id="items-container">
+    ${curItems.map(item => renderItemRow(item, d)).join('')}
+  </div>`;
+}
+
+function renderItemRow(item, d) {
+  const sc = state.scores[item.id] || 0;
+  const isOpen = state.expandedItem === item.id;
+  const scored = sc > 0;
+  return `
+  <div class="item-row${scored?' scored':''}" id="row-${item.id}">
+    <div class="item-top" onclick="toggleItem('${item.id}')">
+      <div class="item-num" style="background:${hex2(d.color)};border:1px solid ${d.color}40;color:${d.color}">${item.n}</div>
+      <div class="item-label">${escH(item.label)}</div>
+      <div class="item-score-display${scored?' has-score':''}" style="${scored?`color:${d.color}`:''}">
+        ${scored ? (sc===0.5?'½':'1') : '–'}
+      </div>
+    </div>
+    ${(isOpen || scored) ? `
+    <div class="item-detail">
+      <div class="criteria-chips">
+        <span class="criteria-chip">½ pt: ${escH(item.half)}</span>
+        <span class="criteria-chip">1 pt: ${escH(item.full)}</span>
+      </div>
+      <div class="score-row">
+        <span class="score-lbl">Score:</span>
+        ${[[0,'0'],[0.5,'½'],[1,'1']].map(([val,lbl]) => `
+          <button class="score-btn${sc===val?' active':''}" style="${sc===val?`border-color:${d.color};background:${hex2(d.color)};color:${d.color}`:''}" onclick="setScore('${item.id}',${val},'${d.id}')">
+            ${lbl}
+          </button>`).join('')}
+      </div>
+      ${isOpen ? `<textarea class="note-area" placeholder="Clinical notes, data, observations…" onchange="setNote('${item.id}',this.value)">${escH(state.notes[item.id]||'')}</textarea>` : ''}
+    </div>` : ''}
+  </div>`;
+}
+
+function toggleItem(id) {
+  state.expandedItem = state.expandedItem === id ? null : id;
+  const d = DOMAINS.find(x => x.id === state.selDomain);
+  const item = ALL_ITEMS.find(i => i.id === id);
+  if (!item || !d) return;
+  const row = document.getElementById('row-'+id);
+  if (row) row.outerHTML = renderItemRow(item, d);
+}
+
+function switchLevel(lvl) {
+  state.selLevel = lvl;
+  state.expandedItem = null;
+  renderAssess();
+}
+
+function setScore(itemId, val, domainId) {
+  state.scores[itemId] = val;
+  saveToStorage();
+  const d = DOMAINS.find(x => x.id === domainId);
+  const item = ALL_ITEMS.find(i => i.id === itemId);
+  if (!item || !d) return;
+  const row = document.getElementById('row-'+itemId);
+  if (row) row.outerHTML = renderItemRow(item, d);
+}
+
+function setNote(itemId, val) {
+  state.notes[itemId] = val;
+  saveToStorage();
+}
+
+// ── REPORT ─────────────────────────────────────────────────────────
+function renderReport() {
+  const ts = totalScore(), mc = masteredCount(), ec = emergingCount(), ac = assessedCount();
+  const emergingItems = ALL_ITEMS.filter(i => state.scores[i.id] === 0.5);
+  const masteredItems = ALL_ITEMS.filter(i => state.scores[i.id] === 1);
+  const notedItems = ALL_ITEMS.filter(i => state.notes[i.id] && state.notes[i.id].trim());
+
+  document.getElementById('view-report').innerHTML = `
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div class="page-title">Progress Report</div>
+      <div class="page-sub">${escH(state.studentName)} · ${new Date().toLocaleDateString()}</div>
+    </div>
+    <button onclick="printReport()" style="padding:8px 16px;border-radius:8px;background:#1E1E30;border:1px solid #2D2D45;color:#D1D5DB;cursor:pointer;font-size:12px;font-weight:600">🖨️ Print Report</button>
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(5,1fr)">
+    ${[
+      {lbl:'Total Score',val:ts.toFixed(1),sub:`/ ${TOTAL_MAX} max`,color:'#6366F1'},
+      {lbl:'Mastered (1pt)',val:mc,sub:'milestones',color:'#10B981'},
+      {lbl:'Emerging (½pt)',val:ec,sub:'milestones',color:'#F59E0B'},
+      {lbl:'Items Assessed',val:ac,sub:`of ${TOTAL_MAX}`,color:'#8B5CF6'},
+      {lbl:'Overall Progress',val:pct(ac,TOTAL_MAX)+'%',sub:'complete',color:'#06B6D4'},
+    ].map(s=>`
+    <div class="stat-card" style="border:1px solid ${s.color}30">
+      <div class="stat-glow" style="background:${s.color}"></div>
+      <div class="stat-val">${s.val}</div>
+      <div class="stat-sub" style="color:${s.color}">${s.sub}</div>
+      <div class="stat-lbl">${s.lbl}</div>
+    </div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="section-title">Domain Performance — All 16 Domains</div>
+    <div class="report-domain-bars">
+      ${DOMAINS.map(d => {
+        const sc = dScore(d.id), mx = dMax(d.id), p = pct(sc,mx);
+        return `<div class="rdb-row">
+          <div class="rdb-top">
+            <span class="rdb-name">${d.icon} ${d.label}</span>
+            <span class="rdb-pts" style="color:${d.color}">${sc.toFixed(1)}/${mx}</span>
+          </div>
+          <div class="prog-bar" style="margin-top:3px"><div class="prog-fill" style="width:${p}%;background:linear-gradient(90deg,${d.color},${d.color}99)"></div></div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  ${emergingItems.length>0 ? `
+  <div class="card accent-amber">
+    <div class="section-title">⚡ Emerging Skills — Priority Programming Targets (${emergingItems.length})</div>
+    ${emergingItems.map(item => `
+    <div class="emerging-item">
+      <span class="badge" style="background:${item.domainColor}20;color:${item.domainColor};white-space:nowrap">${item.domainLabel}</span>
+      <div>
+        <div style="font-size:12px;color:#D1D5DB">${escH(item.label)}</div>
+        <div style="font-size:10px;color:#6B7280">Level ${item.level} · To master: ${escH(item.full)}</div>
+      </div>
+    </div>`).join('')}
+  </div>` : ''}
+
+  ${masteredItems.length>0 ? `
+  <div class="card accent-green">
+    <div class="section-title">✅ Mastered Skills (${masteredItems.length})</div>
+    <div class="mastered-wrap">
+      ${masteredItems.map(item => `<span class="mastered-chip" style="background:${item.domainColor}20;color:${item.domainColor}">${item.id}: ${escH(item.label.slice(0,45))}…</span>`).join('')}
+    </div>
+  </div>` : ''}
+
+  ${notedItems.length>0 ? `
+  <div class="card">
+    <div class="section-title">📝 Clinical Notes (${notedItems.length})</div>
+    ${notedItems.map(item => `
+    <div class="notes-item">
+      <div class="notes-domain-lbl" style="color:${item.domainColor}">[${item.id}] ${escH(item.label.slice(0,70))}…</div>
+      <div class="notes-text">${escH(state.notes[item.id])}</div>
+    </div>`).join('')}
+  </div>` : ''}`;
+}
+
+// ── AI ─────────────────────────────────────────────────────────────
+function renderAI() {
+  const suggestions = [
+    "What are the top 5 programming priorities based on current scores?",
+    "Design a 6-week intervention plan targeting the lowest scoring domains",
+    "Which prerequisite skills are needed before moving to Level 3 targets?",
+    "Suggest generalization strategies for current mand and tact levels",
+    "What does the Listener Responding profile suggest about language readiness?",
+    "Recommend data collection procedures for the emerging skills",
+    "How do the current scores compare to typical VB-MAPP Level 1 expectations?",
+  ];
+  document.getElementById('view-ai').innerHTML = `
+  <div class="page-title" style="margin-bottom:6px">🧠 AI Clinical Assistant</div>
+  <div class="page-sub" style="margin-bottom:20px">Claude analyzes ${escH(state.studentName)}'s 170-milestone profile to deliver VB-MAPP-grounded clinical recommendations.</div>
+
+  <div class="ai-card">
+    <div class="section-title">Quick Prompts</div>
+    <div class="quick-prompts">
+      ${suggestions.map(s => `<button class="qp-btn" onclick="setAIQuery(this.dataset.q)" data-q="${escH(s)}">${escH(s.slice(0,58))}…</button>`).join('')}
+    </div>
+    <textarea class="ai-textarea" id="aiTextarea" placeholder="Ask about programming priorities, skill sequences, intervention strategies, generalization plans…">${escH(state.aiQ)}</textarea>
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="ai-btn" onclick="runAI()" id="aiBtn">Get Recommendations</button>
+      <span id="aiStatus" class="ai-status">⏳ Analyzing 170 milestones…</span>
+    </div>
+    <div class="ai-response" id="aiResponse"></div>
+  </div>`;
+
+  if (state.aiR) {
+    const resp = document.getElementById('aiResponse');
+    resp.textContent = state.aiR;
+    resp.style.display = 'block';
+  }
+}
+
+function setAIQuery(q) {
+  state.aiQ = q;
+  const ta = document.getElementById('aiTextarea');
+  if (ta) ta.value = q;
+}
+
+async function runAI() {
+  const ta = document.getElementById('aiTextarea');
+  const prompt = ta ? ta.value.trim() : state.aiQ.trim();
+  if (!prompt) return;
+  state.aiQ = prompt;
+
+  const btn = document.getElementById('aiBtn');
+  const status = document.getElementById('aiStatus');
+  const resp = document.getElementById('aiResponse');
+
+  btn.disabled = true;
+  status.style.display = 'block';
+  resp.style.display = 'none';
+  state.aiLoading = true;
+
+  const summary = DOMAINS.map(d => {
+    const sc = dScore(d.id), mx = dMax(d.id);
+    return `${d.label}: ${sc.toFixed(1)}/${mx} (${pct(sc,mx)}%)`;
+  }).join('\n');
+
+  const ts = totalScore(), ac = assessedCount(), mc = masteredCount(), ec = emergingCount();
+  const systemPrompt = `You are an expert VB-MAPP specialist and Board Certified Behavior Analyst (BCBA). All 16 VB-MAPP domains with 170 milestones are assessed.\n\nStudent: ${state.studentName}\nDate: ${new Date().toLocaleDateString()}\n\nCurrent Scores:\n${summary}\n\nTotal: ${ts.toFixed(1)}/${TOTAL_MAX} (${ac} items assessed, ${mc} mastered, ${ec} emerging)\n\nQuestion: ${prompt}\n\nProvide concise, clinically specific, actionable VB-MAPP-grounded recommendations.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:systemPrompt}]})
+    });
+    const data = await res.json();
+    state.aiR = data.content?.map(c=>c.text||'').join('') || 'No response.';
+  } catch(e) { state.aiR = 'Error connecting to AI. Please try again.'; }
+
+  btn.disabled = false;
+  status.style.display = 'none';
+  resp.textContent = state.aiR;
+  resp.style.display = 'block';
+  state.aiLoading = false;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// UTILITY
+// ═══════════════════════════════════════════════════════════════════
+function escH(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function editStudentName() {
+  document.getElementById('studentPill').style.display = 'none';
+  const inp = document.getElementById('studentInput');
+  inp.style.display = '';
+  inp.value = state.studentName;
+  inp.focus();
+}
+function saveStudentName() {
+  state.studentName = document.getElementById('studentInput').value || 'Student Name';
+  document.getElementById('studentDisplay').textContent = state.studentName;
+  document.getElementById('studentPill').style.display = '';
+  document.getElementById('studentInput').style.display = 'none';
+  saveToStorage();
+}
+
+function printReport() {
+  window.print();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+loadFromStorage();
+document.getElementById('studentDisplay').textContent = state.studentName;
+document.getElementById('studentInput').value = state.studentName;
+renderDashboard();
+</script>
+</body>
+</html>
